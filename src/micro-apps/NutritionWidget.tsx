@@ -1,0 +1,159 @@
+import React, { useState, useEffect } from 'react';
+import { db } from '../core/db';
+import { useHealthStore } from '../store/useHealthStore';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Utensils, Clock, Plus } from 'lucide-react';
+import { useSettingsStore } from '../store/useSettingsStore';
+import { MicroAppProps } from '../core/WidgetRegistry';
+
+export const NutritionWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
+  const { triggerMealLogged } = useHealthStore();
+  const { performanceMode } = useSettingsStore();
+  const [isFasting, setIsFasting] = useState(true);
+  const [fastingStartTime, setFastingStartTime] = useState<number | null>(null);
+  const [elapsedHours, setElapsedHours] = useState(0);
+
+  const lite = isLiteMode || performanceMode === 'lite';
+
+  const FASTING_GOAL = 16;
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isFasting && fastingStartTime) {
+      interval = setInterval(() => {
+        const now = Date.now();
+        const diff = now - fastingStartTime;
+        setElapsedHours(diff / (1000 * 60 * 60));
+      }, 60000); // Update every minute
+    }
+    return () => clearInterval(interval);
+  }, [isFasting, fastingStartTime]);
+
+  const handleLogMeal = async (mealType: string) => {
+    if (navigator.vibrate) navigator.vibrate(50);
+    
+    try {
+      await db.globalEvents.add({
+        title: `Logged ${mealType}`,
+        startTime: Date.now(),
+        sourceApp: 'nutrition-log',
+        isCompleted: true,
+        priority: 1
+      });
+      
+      setIsFasting(false);
+      setFastingStartTime(null);
+      triggerMealLogged();
+    } catch (error) {
+      console.error("Failed to log meal:", error);
+    }
+  };
+
+  const startFasting = () => {
+    setIsFasting(true);
+    setFastingStartTime(Date.now());
+    setElapsedHours(0);
+  };
+
+  const progress = Math.min((elapsedHours / FASTING_GOAL) * 100, 100);
+  const radius = 40;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progress / 100) * circumference;
+
+  const containerClass = lite
+    ? "p-5 flex flex-col h-full rounded-2xl bg-orange-900/30 border border-orange-500/20 relative overflow-hidden transition-all duration-500"
+    : "p-5 flex flex-col h-full bg-orange-900/30 backdrop-blur-xl rounded-2xl shadow-lg border border-orange-500/20 relative overflow-hidden transition-all duration-500";
+
+  if (mode === 'compact') {
+    return (
+      <div className={containerClass}>
+        <div className="flex justify-between items-center w-full">
+          <div className="flex items-center gap-2">
+            {isFasting ? <Clock size={16} className="text-amber-400" /> : <Utensils size={16} className="text-orange-400" />}
+            <div className={`text-lg font-mono font-bold tracking-tighter ${isFasting ? 'text-amber-400' : 'text-orange-400'}`}>
+              {isFasting ? `${elapsedHours.toFixed(1)}h` : 'Log'}
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              const el = document.getElementById('widget-nutrition-log');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+              lite ? (isFasting ? 'bg-amber-500 text-white' : 'bg-orange-500 text-white') : (isFasting ? 'bg-amber-500/20 text-amber-400 border border-amber-500/50' : 'bg-orange-500/20 text-orange-400 border border-orange-500/50')
+            }`}
+          >
+            <Plus size={18} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={containerClass}>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-slate-200 font-semibold flex items-center gap-2">
+          {isFasting ? <Clock size={18} className="text-amber-400" /> : <Utensils size={18} className="text-orange-400" />}
+          {isFasting ? 'Fasting' : 'Nutrition'}
+        </h3>
+        <button 
+          onClick={() => isFasting ? setIsFasting(false) : startFasting()}
+          className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+            isFasting ? 'bg-amber-500/20 text-amber-400 border border-amber-500/50' : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
+          }`}
+        >
+          {isFasting ? 'End Fast' : 'Start Fast'}
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col justify-center items-center">
+        {isFasting ? (
+          <div className="relative flex items-center justify-center w-32 h-32">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle
+                cx="64"
+                cy="64"
+                r={radius}
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                className="text-slate-800"
+              />
+              <circle
+                cx="64"
+                cy="64"
+                r={radius}
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                className="transition-all duration-1000 ease-out text-amber-400"
+                strokeLinecap="round"
+              />
+            </svg>
+            <div className="absolute flex flex-col items-center justify-center text-center">
+              <span className="text-3xl font-black text-white">{elapsedHours.toFixed(1)}</span>
+              <span className="text-[10px] text-slate-400">/ {FASTING_GOAL} hrs</span>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 w-full">
+            {['Breakfast', 'Lunch', 'Dinner', 'Snack'].map((meal) => (
+              <button
+                key={meal}
+                onClick={() => handleLogMeal(meal)}
+                className={`flex flex-col items-center justify-center p-4 rounded-xl transition-all group ${
+                  lite ? 'bg-slate-700 border border-slate-600 hover:bg-orange-900/50 hover:border-orange-500/50 hover:text-orange-400' : 'bg-slate-800/50 border border-slate-700/50 hover:bg-orange-500/10 hover:border-orange-500/30 hover:text-orange-400'
+                }`}
+              >
+                <span className="text-sm font-semibold text-slate-300 group-hover:text-orange-400 transition-colors">+ {meal}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

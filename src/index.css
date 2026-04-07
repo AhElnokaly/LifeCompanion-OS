@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+/* +++ أضيف بناءً على طلبك +++ */
+@layer base {
+  :root {
+    /* Base Colors */
+    --lc-bg-primary: #F2F4F7;
+    --lc-bg-secondary: #FFFFFF;
+    --lc-text-primary: #0F172A;
+    --lc-text-secondary: #64748B;
+    --lc-accent-color: #38BDF8;
+    --lc-border-color: #E2E8F0;
+
+    /* Sky Layer Default */
+    --lc-sky-bg: linear-gradient(to bottom, #1E90FF, #B0E2FF);
+    --lc-sky-text: #FFFFFF;
+    --lc-sky-accent: #1565C0;
+
+    /* Cards */
+    --lc-card-bg: #FFFFFF;
+    --lc-card-border: #E8EEF8;
+    --lc-card-shadow: 0 2px 12px rgba(0,0,0,0.07);
+
+    /* Animation */
+    --lc-transition-sky: 3s ease;
+    --lc-transition-card: 0.2s ease;
+
+    /* Calendar */
+    --lc-cal-greg: #1565C0;
+    --lc-cal-hijri: #2E7D32;
+    --lc-cal-coptic: #6A1B9A;
+  }
+
+  /* Themes */
+  .theme-dark {
+    --lc-bg-primary: #0F172A;
+    --lc-bg-secondary: #1E293B;
+    --lc-text-primary: #F8FAFC;
+    --lc-text-secondary: #94A3B8;
+    --lc-accent-color: #38BDF8;
+    --lc-border-color: #334155;
+    --lc-card-bg: #1E293B;
+    --lc-card-border: #334155;
+  }
+
+  body {
+    background-color: var(--lc-bg-primary);
+    color: var(--lc-text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+}
+
+/* Performance Mode Overrides */
+.low-spec * {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+

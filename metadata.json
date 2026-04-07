@@ -1,0 +1,5 @@
+{
+  "name": "LifeCompanion",
+  "description": "A layered architecture app featuring a Celestial Header with real-time sun/moon tracking and triple calendar.",
+  "requestFramePermissions": []
+}
