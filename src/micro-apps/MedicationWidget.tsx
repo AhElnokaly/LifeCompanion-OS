@@ -5,10 +5,12 @@ import { useHealthStore } from '../store/useHealthStore';
 import { Pill, Check } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 export const MedicationWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const { mealLoggedTrigger } = useHealthStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
   const [pulsePostMeal, setPulsePostMeal] = useState(false);
 
   const lite = isLiteMode || performanceMode === 'lite';
@@ -54,9 +56,7 @@ export const MedicationWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', i
     }
   };
 
-  const containerClass = lite
-    ? "p-5 flex flex-col h-full rounded-2xl bg-rose-900/30 border border-rose-500/20 overflow-hidden"
-    : "p-5 flex flex-col h-full bg-rose-900/30 backdrop-blur-xl rounded-2xl shadow-lg border border-rose-500/20 overflow-hidden";
+  const containerClass = "p-5 flex flex-col h-full relative overflow-hidden transition-all duration-500 bg-white border border-slate-100 rounded-2xl shadow-sm";
 
   if (mode === 'compact') {
     const completedCount = loggedMeds?.length || 0;
@@ -65,13 +65,13 @@ export const MedicationWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', i
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <Pill size={16} className="text-indigo-400" />
-            <div className={`text-lg font-mono font-bold tracking-tighter ${completedCount === totalCount ? 'text-emerald-400' : 'text-indigo-400'}`}>
+            <Pill size={16} className="text-indigo-500" />
+            <div className={`text-lg font-mono font-bold tracking-tighter ${completedCount === totalCount ? 'text-emerald-600' : 'text-indigo-600'}`}>
               {completedCount}/{totalCount}
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            Meds
+            {t('widget.meds.title')}
           </span>
         </div>
       </div>
@@ -81,21 +81,25 @@ export const MedicationWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', i
   return (
     <div className={containerClass}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-slate-200 font-semibold flex items-center gap-2">
-          <Pill size={18} className="text-indigo-400" />
-          Medications
+        <h3 className="text-slate-800 font-semibold flex items-center gap-2">
+          <Pill size={18} className="text-indigo-500" />
+          {t('widget.meds.title')}
         </h3>
       </div>
 
-      <div className="flex-1 overflow-x-auto flex gap-3 pb-2 snap-x scrollbar-hide">
+      <div className="flex-1 overflow-x-auto flex gap-3 pb-2 snap-x custom-scrollbar">
         {medications.map((med) => {
           const isCompleted = loggedMeds?.some(l => l.title === `Took ${med.name}`);
           const isPostMeal = med.condition.toLowerCase().includes('meal') || med.condition.toLowerCase().includes('food');
           const shouldPulse = pulsePostMeal && isPostMeal && !isCompleted;
 
-          const cardClass = lite
-            ? `min-w-[140px] flex flex-col justify-between p-3 rounded-xl transition-all duration-500 snap-center ${isCompleted ? 'bg-slate-700 border border-slate-600 opacity-50' : shouldPulse ? 'bg-indigo-900/50 border border-indigo-500/50' : 'bg-slate-700/50 border border-slate-600'}`
-            : `min-w-[140px] flex flex-col justify-between p-3 rounded-xl transition-all duration-500 snap-center ${isCompleted ? 'bg-indigo-500/10 border border-indigo-500/20 opacity-50' : shouldPulse ? 'bg-indigo-500/20 border border-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.3)] animate-pulse' : 'bg-slate-800/50 border border-slate-700/50'}`;
+          const cardClass = `min-w-[140px] flex flex-col justify-between p-3 rounded-xl transition-all duration-500 snap-center border ${
+            isCompleted 
+              ? 'bg-slate-50 border-slate-200 opacity-60' 
+              : shouldPulse 
+                ? 'bg-indigo-50 border-indigo-300 shadow-sm animate-pulse' 
+                : 'bg-white border-slate-100 hover:border-slate-300 shadow-sm'
+          }`;
 
           return (
             <div 
@@ -104,23 +108,25 @@ export const MedicationWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', i
             >
               <div>
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-xs font-bold text-slate-300">{med.time}</span>
+                  <span className="text-xs font-bold text-slate-500">{med.time}</span>
                   <button
                     onClick={() => !isCompleted && handleTakeMed(med)}
                     disabled={isCompleted}
-                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                      isCompleted ? 'bg-indigo-500 text-white' : 'bg-slate-700 text-transparent hover:bg-slate-600'
+                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-all border ${
+                      isCompleted 
+                        ? 'bg-emerald-500 border-emerald-500 text-white' 
+                        : 'bg-slate-50 border-slate-200 text-transparent hover:bg-slate-100 hover:border-slate-300'
                     }`}
                   >
                     <Check size={14} />
                   </button>
                 </div>
-                <h4 className={`font-semibold text-sm ${isCompleted ? 'text-slate-400 line-through' : 'text-slate-200'}`}>
+                <h4 className={`font-semibold text-sm ${isCompleted ? 'text-slate-400 line-through' : 'text-slate-700'}`}>
                   {med.name}
                 </h4>
               </div>
               <span className={`text-[10px] font-medium mt-2 px-2 py-1 rounded-md w-fit ${
-                isCompleted ? 'bg-slate-800 text-slate-500' : 'bg-slate-800 text-slate-400'
+                isCompleted ? 'bg-slate-100 text-slate-400' : 'bg-slate-100 text-slate-500'
               }`}>
                 {med.condition}
               </span>

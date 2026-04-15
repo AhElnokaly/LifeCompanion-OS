@@ -76,7 +76,7 @@ export const SettingsView: React.FC = () => {
   ];
 
   return (
-    <div className={`flex-1 overflow-y-auto p-4 space-y-6 pb-24 ${language === 'ar' ? 'text-right' : 'text-left'}`}>
+    <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-24 text-left">
       <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-6">{t('settings.title')}</h2>
 
       {/* Language Section */}
@@ -157,13 +157,13 @@ export const SettingsView: React.FC = () => {
               <button
                 key={mode.id}
                 onClick={() => setPerformanceMode(mode.id)}
-                className={`flex items-center p-3 rounded-xl border transition-all ${language === 'ar' ? 'text-right' : 'text-left'} ${
+                className={`flex items-center p-3 rounded-xl border transition-all text-left ${
                   isActive 
                     ? 'bg-[#38BDF8]/10 border-[#38BDF8] shadow-[0_0_15px_rgba(56,189,248,0.1)]' 
                     : 'bg-slate-50 dark:bg-slate-800/50 border-transparent hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
-                <div className={`p-2 rounded-lg ${language === 'ar' ? 'ml-3' : 'mr-3'} ${isActive ? 'bg-[#38BDF8] text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
+                <div className={`p-2 rounded-lg mr-3 ${isActive ? 'bg-[#38BDF8] text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
                   <Icon size={18} />
                 </div>
                 <div>

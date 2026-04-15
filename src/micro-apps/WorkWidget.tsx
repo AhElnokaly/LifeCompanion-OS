@@ -4,11 +4,12 @@ import { useEcosystemStore } from '../store/useEcosystemStore';
 import { db } from '../core/db';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps, WidgetRegistry } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
-// +++ أضيف بناءً على طلبك +++
 export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const { activeTaskId, activeTaskTitle, isBreakTime, setBreakTime, setActiveTask } = useEcosystemStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
   
   const lite = isLiteMode || performanceMode === 'lite';
   
@@ -106,19 +107,19 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
     ? ((BREAK_TIME - timeLeft) / BREAK_TIME) * 100 
     : ((FOCUS_TIME - timeLeft) / FOCUS_TIME) * 100;
 
-  const containerClass = lite
-    ? `p-5 flex flex-col items-center justify-center h-full rounded-b-2xl bg-indigo-900/30 border border-indigo-500/20 ${isBreakTime ? 'border-emerald-500' : ''}`
-    : `p-5 flex flex-col items-center justify-center h-full transition-all duration-500 rounded-b-2xl bg-indigo-900/30 border border-indigo-500/20 ${isBreakTime ? 'ring-2 ring-inset ring-emerald-500 bg-emerald-500/10 shadow-[inset_0_0_30px_rgba(16,185,129,0.1)]' : ''}`;
+  const containerClass = `p-5 flex flex-col items-center justify-center h-full relative overflow-hidden transition-all duration-500 bg-white border rounded-b-2xl shadow-sm ${
+    isBreakTime ? 'border-emerald-300 bg-emerald-50' : 'border-slate-100'
+  }`;
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <div className={`p-2 rounded-lg ${isBreakTime ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}`}>
+            <div className={`p-2 rounded-lg ${isBreakTime ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}>
               {isBreakTime ? <Coffee size={16} /> : <Brain size={16} />}
             </div>
-            <div className="text-lg font-mono font-bold tracking-tighter text-white">
+            <div className="text-lg font-mono font-bold tracking-tighter text-slate-800">
               {formatTime(timeLeft)}
             </div>
           </div>
@@ -126,7 +127,7 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
             onClick={toggleTimer}
             disabled={!activeTaskId && !isBreakTime}
             className={`w-10 h-10 rounded-xl flex items-center justify-center text-white transition-all disabled:opacity-50 ${
-              isBreakTime ? 'bg-emerald-500' : 'bg-[#38BDF8]'
+              isBreakTime ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-blue-500 hover:bg-blue-600'
             }`}
           >
             {isActive ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" className="ml-0.5" />}
@@ -142,14 +143,14 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6">
         <div className={`flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full ${
-          isBreakTime ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
+          isBreakTime ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
         }`}>
           {isBreakTime ? <Coffee size={14} /> : <Brain size={14} />}
-          {isBreakTime ? 'BREAK TIME' : 'FOCUS MODE'}
+          {isBreakTime ? t('widget.work.break') : t('widget.work.focus')}
         </div>
         
         {activeTaskTitle && (
-          <div className="text-slate-400 text-xs truncate max-w-[120px]">
+          <div className="text-slate-500 text-xs truncate max-w-[120px] font-medium">
             {activeTaskTitle}
           </div>
         )}
@@ -166,7 +167,7 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
             stroke="currentColor"
             strokeWidth="4"
             fill="transparent"
-            className="text-slate-800"
+            className="text-slate-100"
           />
           {/* Progress Circle */}
           {!lite && (
@@ -180,7 +181,7 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
               strokeDasharray={477.5} // 2 * PI * 76
               strokeDashoffset={477.5 - (477.5 * progress) / 100}
               className={`transition-all duration-1000 ease-linear ${
-                isBreakTime ? 'text-emerald-400' : 'text-[#38BDF8]'
+                isBreakTime ? 'text-emerald-500' : 'text-blue-500'
               }`}
               style={{ strokeLinecap: 'round' }}
             />
@@ -195,18 +196,18 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
               fill="transparent"
               strokeDasharray={477.5}
               strokeDashoffset={477.5 - (477.5 * progress) / 100}
-              className={`${isBreakTime ? 'text-emerald-500' : 'text-[#38BDF8]'}`}
+              className={`${isBreakTime ? 'text-emerald-500' : 'text-blue-500'}`}
             />
           )}
         </svg>
 
         {/* Time Display */}
         <div className="text-center z-10">
-          <div className="text-4xl font-bold tracking-tighter text-white font-mono">
+          <div className="text-4xl font-bold tracking-tighter text-slate-800 font-mono">
             {formatTime(timeLeft)}
           </div>
-          <div className="text-xs text-slate-400 mt-1 uppercase tracking-widest font-semibold">
-            {isBreakTime ? 'Relax' : 'Work'}
+          <div className="text-xs text-slate-500 mt-1 uppercase tracking-widest font-semibold">
+            {isBreakTime ? t('widget.work.relax') : t('widget.work.work')}
           </div>
         </div>
       </div>
@@ -216,7 +217,7 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
         <button
           onClick={stopTimer}
           disabled={!activeTaskId && !isBreakTime}
-          className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-700 hover:bg-slate-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Square size={20} fill="currentColor" />
         </button>
@@ -226,8 +227,8 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
           disabled={!activeTaskId && !isBreakTime}
           className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
             isBreakTime 
-              ? lite ? 'bg-emerald-500' : 'bg-emerald-500 hover:bg-emerald-400 shadow-lg shadow-emerald-500/20' 
-              : lite ? 'bg-[#38BDF8]' : 'bg-[#38BDF8] hover:bg-sky-400 shadow-lg shadow-[#38BDF8]/20'
+              ? 'bg-emerald-500 hover:bg-emerald-600 shadow-sm' 
+              : 'bg-blue-500 hover:bg-blue-600 shadow-sm'
           }`}
         >
           {isActive ? (
@@ -240,7 +241,7 @@ export const WorkWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
 
       {!activeTaskId && !isBreakTime && (
         <div className="mt-6 text-xs text-slate-500 text-center max-w-[200px]">
-          Select a task from the Task Manager to start focusing.
+          {t('widget.work.selectTask')}
         </div>
       )}
     </div>

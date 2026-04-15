@@ -15,8 +15,8 @@ export const MoonComponent: React.FC<MoonComponentProps> = ({ phase, position, a
     <div 
       className="absolute transition-all duration-[3000ms] ease-linear pointer-events-none"
       style={{
-        left: `${position}%`,
-        top: `${100 - altitude}%`,
+        left: 'var(--moon-pos)',
+        top: 'var(--moon-alt)',
         transform: 'translate(-50%, -50%)',
         opacity: opacity,
       }}

@@ -8,20 +8,23 @@ import { motion, AnimatePresence } from 'motion/react';
 import { DynamicHeader } from './components/DynamicHeader';
 import { BottomNav } from './components/BottomNav';
 import { GlobalController } from './components/GlobalController';
-import { CalendarDashboard } from './components/CalendarDashboard';
+import { HomeDashboard } from './components/HomeDashboard';
 import { WorkManager } from './components/WorkManager';
 import { MuslimHabits } from './components/MuslimHabits';
 import { FinanceTracker } from './components/FinanceTracker';
 import { SmartAddOverlay } from './components/SmartAddOverlay';
 import { SettingsView } from './components/SettingsView';
 import { OnboardingWizard } from './components/OnboardingWizard';
+import { MedicationsView } from './components/MedicationsView';
+import { CycleView } from './components/CycleView';
 import { useStore } from './store/useStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { db } from './core/db';
+import { autoCleanupArchive } from './core/archive';
 import { useSmartContextEngine } from './hooks/useSmartContextEngine';
 
 export default function App() {
-  const { currentTab, previousTab } = useStore();
+  const { currentTab, previousTab, activeApp } = useStore();
   const { performanceMode } = useSettingsStore();
 
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
@@ -40,6 +43,9 @@ export default function App() {
       }
     };
     checkOnboarding();
+    
+    // Run archive cleanup on boot
+    autoCleanupArchive().catch(console.error);
   }, []);
 
   useEffect(() => {
@@ -58,7 +64,30 @@ export default function App() {
     return <OnboardingWizard onComplete={() => setShowOnboarding(false)} />;
   }
 
-  const renderTab = () => {
+  const renderContent = () => {
+    // If an app is active, render it full screen
+    if (activeApp) {
+      return (
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeApp}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="flex-1 flex flex-col overflow-hidden bg-[#0F172A]"
+          >
+            {activeApp === 'work' && <WorkManager />}
+            {activeApp === 'muslim' && <MuslimHabits />}
+            {activeApp === 'finance' && <FinanceTracker />}
+            {activeApp === 'medications' && <MedicationsView />}
+            {activeApp === 'cycle' && <CycleView />}
+          </motion.div>
+        </AnimatePresence>
+      );
+    }
+
+    // Otherwise, render the main tabs
     const activeTab = currentTab === 'add' ? previousTab : currentTab;
     
     return (
@@ -71,10 +100,7 @@ export default function App() {
           transition={{ duration: 0.2, ease: 'easeOut' }}
           className="flex-1 flex flex-col overflow-hidden"
         >
-          {activeTab === 'calendar' && <CalendarDashboard />}
-          {activeTab === 'work' && <WorkManager />}
-          {activeTab === 'muslim' && <MuslimHabits />}
-          {activeTab === 'finance' && <FinanceTracker />}
+          {activeTab === 'home' && <HomeDashboard />}
           {activeTab === 'settings' && <SettingsView />}
         </motion.div>
       </AnimatePresence>
@@ -82,14 +108,14 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F8FAFC] flex flex-col font-sans relative overflow-hidden">
+    <div className="min-h-screen w-full bg-[#0F172A] flex flex-col font-sans relative overflow-hidden">
       
-      <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden pb-24">
-        {/* Layer 1: Top Header */}
+      <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden pb-20">
+        {/* Layer 1: Top Header (Always show) */}
         <DynamicHeader />
         
-        {/* Layer 2 & 4: Dynamic Content based on Tab */}
-        {renderTab()}
+        {/* Layer 2 & 4: Dynamic Content based on Tab or Active App */}
+        {renderContent()}
         
         {/* Global Controller (Sidebar, etc.) */}
         <GlobalController />

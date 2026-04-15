@@ -59,9 +59,9 @@ export const WeekView: React.FC<WeekViewProps> = ({ events }) => {
     .sort((a, b) => a.startTime - b.startTime);
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden">
+    <div className="flex flex-col flex-1 overflow-hidden bg-[#0F172A]">
       {/* Horizontal Week Strip */}
-      <div className="flex border-b border-slate-100 bg-white z-20 sticky top-0 justify-between items-center px-4 py-3">
+      <div className="flex border-b border-white/5 bg-[#0F172A] z-20 sticky top-0 justify-between items-center px-4 py-3">
         {weekDays.map((date, i) => {
           const isSelected = date.toDateString() === selectedDate.toDateString();
           return (
@@ -69,12 +69,12 @@ export const WeekView: React.FC<WeekViewProps> = ({ events }) => {
               key={i} 
               whileTap={{ scale: 0.9 }}
               className={`flex flex-col items-center justify-center w-12 h-14 rounded-2xl cursor-pointer transition-all ${
-                isSelected ? 'bg-[#1565C0] text-white scale-110 shadow-lg z-10' : 'hover:bg-slate-50 text-slate-400'
+                isSelected ? 'bg-[#10B981] text-white scale-110 shadow-lg z-10' : 'hover:bg-white/5 text-slate-400'
               }`}
               onClick={() => setSelectedDate(date)}
             >
               <span className="text-[10px] font-black uppercase tracking-tighter">{displayDaysOfWeek[date.getDay()]}</span>
-              <span className={`text-lg font-black mt-0.5 ${isSelected ? 'text-white' : 'text-slate-800'}`}>
+              <span className={`text-lg font-black mt-0.5 ${isSelected ? 'text-white' : 'text-slate-200'}`}>
                 {formatNum(getDisplayDay(date))}
               </span>
             </motion.div>
@@ -83,10 +83,10 @@ export const WeekView: React.FC<WeekViewProps> = ({ events }) => {
       </div>
 
       {/* Events List */}
-      <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/30">
+      <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-[#0F172A]">
         {dayEvents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-slate-400 text-sm py-10">
-            <p className="font-bold uppercase tracking-widest opacity-50">{t('week.noEvents')}</p>
+          <div className="flex flex-col items-center justify-center h-full text-slate-500 text-sm py-10">
+            <p className="font-bold uppercase tracking-widest opacity-50">{t('calendar.noEvents')}</p>
           </div>
         ) : (
           dayEvents.map(e => {
@@ -97,14 +97,14 @@ export const WeekView: React.FC<WeekViewProps> = ({ events }) => {
                 key={e.id} 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-4 p-3 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                className="flex items-center gap-4 p-3 bg-[#1E293B] rounded-2xl border border-white/5 shadow-sm hover:bg-white/5 transition-all cursor-pointer group"
               >
                 <div className={`w-1.5 h-12 rounded-full ${getAppColor(e.sourceApp)}`} />
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-black text-slate-800 truncate uppercase tracking-tight">{e.title}</h4>
+                  <h4 className="text-sm font-black text-white truncate uppercase tracking-tight">{e.title}</h4>
                   <p className="text-[10px] font-bold text-slate-400 truncate mt-0.5 uppercase tracking-widest">{e.sourceApp}</p>
                 </div>
-                <div className="text-xs font-black text-[#1565C0] whitespace-nowrap bg-blue-50 px-3 py-1 rounded-lg">
+                <div className="text-xs font-black text-[#10B981] whitespace-nowrap bg-[#10B981]/10 px-3 py-1 rounded-lg">
                   {timeString}
                 </div>
               </motion.div>

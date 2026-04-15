@@ -1,5 +1,4 @@
 // src/components/WorkManager.tsx
-// +++ أضيف بناءً على طلبك +++
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Briefcase, CheckCircle2, Clock, MoreVertical, LayoutGrid, List } from 'lucide-react';
@@ -8,23 +7,25 @@ import { db, Project } from '../core/db';
 import { ProjectCard } from './work/ProjectCard';
 import { TaskList } from './work/TaskList';
 import { HubWidgetSection } from './HubWidgetSection';
+import { useTranslation } from '../store/useTranslation';
 
 export const WorkManager: React.FC = () => {
-  const [activeView, setActiveView] = useState<'PROJECTS' | 'TASKS'>('PROJECTS');
+  const [activeView, setActiveView] = useState<'PROJECTS' | 'TASKS'>('TASKS');
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const { t } = useTranslation();
 
   const projects = useLiveQuery(() => db.projects.toArray()) || [];
-  const tasks = useLiveQuery(() => db.tasks.toArray()) || [];
+  const tasks = useLiveQuery(() => db.pdf_tasks.filter(t => t.deleted_at === null).toArray()) || [];
 
   const stats = {
     active: projects.filter(p => p.status === 'active').length,
     completed: projects.filter(p => p.status === 'completed').length,
-    tasksTodo: tasks.filter(t => !t.isCompleted).length
+    tasksTodo: tasks.filter(t => t.is_completed === 0).length
   };
 
   const handleAddProject = async () => {
     await db.projects.add({
-      title: 'New Project',
+      title: t('work.newProject'),
       color: '#1565C0',
       status: 'active',
       createdAt: Date.now()
@@ -36,9 +37,9 @@ export const WorkManager: React.FC = () => {
       {/* Stats Header */}
       <div className="grid grid-cols-3 gap-3 mb-6">
         {[
-          { label: 'Active', value: stats.active, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Done', value: stats.completed, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-          { label: 'Tasks', value: stats.tasksTodo, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' }
+          { label: t('work.active'), value: stats.active, icon: Briefcase, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: t('work.done'), value: stats.completed, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+          { label: t('work.tasks'), value: stats.tasksTodo, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' }
         ].map((stat, i) => (
           <div key={i} className={`${stat.bg} p-3 rounded-2xl flex flex-col items-center justify-center border border-white/50 shadow-sm`}>
             <stat.icon size={16} className={stat.color} />
@@ -56,7 +57,7 @@ export const WorkManager: React.FC = () => {
             activeView === 'PROJECTS' ? 'bg-[#1565C0] text-white shadow-md' : 'text-slate-400 hover:text-slate-600'
           }`}
         >
-          <LayoutGrid size={14} /> PROJECTS
+          <LayoutGrid size={14} /> {t('work.projects')}
         </button>
         <button 
           onClick={() => setActiveView('TASKS')}
@@ -64,7 +65,7 @@ export const WorkManager: React.FC = () => {
             activeView === 'TASKS' ? 'bg-[#1565C0] text-white shadow-md' : 'text-slate-400 hover:text-slate-600'
           }`}
         >
-          <List size={14} /> ALL TASKS
+          <List size={14} /> {t('work.allTasks')}
         </button>
       </div>
 
@@ -82,12 +83,12 @@ export const WorkManager: React.FC = () => {
               {projects.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-slate-300">
                   <Briefcase size={48} className="opacity-20 mb-4" />
-                  <p className="text-xs font-bold uppercase tracking-widest">No projects yet</p>
+                  <p className="text-xs font-bold uppercase tracking-widest">{t('work.noProjects')}</p>
                   <button 
                     onClick={handleAddProject}
                     className="mt-4 text-[#1565C0] text-[10px] font-black uppercase tracking-widest border-b-2 border-blue-100 pb-1"
                   >
-                    Create your first project
+                    {t('work.createFirstProject')}
                   </button>
                 </div>
               ) : (
@@ -106,25 +107,47 @@ export const WorkManager: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              className="h-full"
             >
-              <TaskList projectId={selectedProjectId} />
+              <TaskList />
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Work Hub Widgets */}
-        <HubWidgetSection widgetIds={['task-manager', 'focus-engine', 'quick-notes']} title="Work Apps" />
+        <div className="mt-8">
+          <HubWidgetSection widgetIds={['pomodoro', 'focus-sounds', 'time-tracker']} title={t('work.focusApps')} />
+        </div>
       </div>
 
-      {/* FAB */}
-      <motion.button 
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={handleAddProject}
-        className="absolute bottom-6 right-6 w-14 h-14 bg-[#1565C0] text-white rounded-2xl shadow-2xl flex items-center justify-center hover:bg-[#0D47A1] transition-colors z-30 border-2 border-white/20"
-      >
-        <Plus size={28} strokeWidth={3} />
-      </motion.button>
+      {/* Project Detail Overlay */}
+      <AnimatePresence>
+        {selectedProjectId && (
+          <motion.div 
+            initial={{ opacity: 0, y: '100%' }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: '100%' }}
+            className="absolute inset-0 bg-[#F8FAFC] z-50 flex flex-col"
+          >
+            <div className="p-4 bg-white border-b border-slate-100 flex items-center justify-between">
+              <button 
+                onClick={() => setSelectedProjectId(null)}
+                className="text-slate-400 hover:text-slate-600 font-bold text-xs uppercase tracking-widest"
+              >
+                {t('common.back')}
+              </button>
+              <h2 className="text-sm font-black text-slate-800 uppercase tracking-widest">
+                {projects.find(p => p.id === selectedProjectId)?.title}
+              </h2>
+              <button className="text-slate-400 hover:text-slate-600">
+                <MoreVertical size={20} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <TaskList projectId={selectedProjectId} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

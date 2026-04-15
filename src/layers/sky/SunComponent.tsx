@@ -13,8 +13,8 @@ export const SunComponent: React.FC<SunComponentProps> = ({ position, altitude, 
     <div 
       className="absolute transition-all duration-[3000ms] ease-linear pointer-events-none"
       style={{
-        left: `${position}%`,
-        top: `${100 - altitude}%`,
+        left: 'var(--sun-pos)',
+        top: 'var(--sun-alt)',
         transform: 'translate(-50%, -50%)',
       }}
     >

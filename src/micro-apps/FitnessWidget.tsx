@@ -4,11 +4,13 @@ import { useEcosystemStore } from '../store/useEcosystemStore';
 import { Activity, Play, Square, Flame } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps, WidgetRegistry } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 // +++ أضيف بناءً على طلبك +++
 export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const { triggerHydrationNeed } = useEcosystemStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
   const [isWorkingOut, setIsWorkingOut] = useState(false);
   const [workoutStartTime, setWorkoutStartTime] = useState<number | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -83,17 +85,15 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const containerClass = lite
-    ? "p-5 flex flex-col h-full bg-lime-900/30 rounded-2xl relative overflow-hidden border border-lime-500/20"
-    : "p-5 flex flex-col h-full bg-lime-900/30 backdrop-blur-xl rounded-2xl relative overflow-hidden transition-all duration-500 shadow-lg border border-lime-500/20";
+  const containerClass = "p-5 flex flex-col h-full relative overflow-hidden transition-all duration-500 bg-white border border-slate-100 rounded-2xl shadow-sm";
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <Activity size={16} className={isWorkingOut ? "text-lime-400 animate-pulse" : "text-slate-400"} />
-            <div className={`text-lg font-mono font-bold tracking-tighter ${isWorkingOut ? 'text-lime-400' : 'text-slate-300'}`}>
+            <Activity size={16} className={isWorkingOut ? "text-emerald-500 animate-pulse" : "text-slate-400"} />
+            <div className={`text-lg font-mono font-bold tracking-tighter ${isWorkingOut ? 'text-emerald-600' : 'text-slate-700'}`}>
               {formatTime(elapsedSeconds)}
             </div>
           </div>
@@ -101,8 +101,8 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
             onClick={isWorkingOut ? stopWorkout : startWorkout}
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
               isWorkingOut 
-                ? lite ? 'bg-rose-500 text-white' : 'bg-rose-500/20 text-rose-400 border border-rose-500/50' 
-                : lite ? 'bg-lime-500 text-white' : 'bg-lime-400/20 text-lime-400 border border-lime-400/50'
+                ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' 
+                : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'
             }`}
           >
             {isWorkingOut ? <Square size={16} className="fill-current" /> : <Play size={18} className="fill-current ml-0.5" />}
@@ -115,13 +115,13 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
   return (
     <div className={containerClass}>
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-slate-200 font-semibold flex items-center gap-2">
-          <Activity size={18} className="text-lime-400" />
-          Fitness
+        <h3 className="text-slate-800 font-semibold flex items-center gap-2">
+          <Activity size={18} className="text-emerald-500" />
+          {t('widget.fitness.title')}
         </h3>
         {isWorkingOut && (
-          <span className="flex items-center gap-1 text-xs font-bold text-lime-400 bg-lime-400/10 px-2 py-1 rounded-full animate-pulse">
-            <Flame size={12} /> Active
+          <span className="flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full animate-pulse">
+            <Flame size={12} /> {t('widget.fitness.active')}
           </span>
         )}
       </div>
@@ -129,19 +129,18 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
       <div className="flex-1 flex flex-col items-center justify-center">
         {showRating ? (
           <div className="w-full flex flex-col items-center animate-in fade-in zoom-in duration-300">
-            <h4 className="text-sm font-medium text-slate-300 mb-4">Rate Intensity</h4>
+            <h4 className="text-sm font-medium text-slate-700 mb-4">{t('widget.fitness.rate')}</h4>
             <div className="grid grid-cols-3 gap-2 w-full">
               {['Light', 'Moderate', 'Intense'].map((intensity, idx) => {
-                const colors = lite 
-                  ? ['bg-emerald-600 text-white', 'bg-amber-600 text-white', 'bg-rose-600 text-white']
-                  : ['text-emerald-400 bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/20', 'text-amber-400 bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20', 'text-rose-400 bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/20'];
+                const colors = ['text-emerald-600 bg-emerald-50 border-emerald-200 hover:bg-emerald-100', 'text-amber-600 bg-amber-50 border-amber-200 hover:bg-amber-100', 'text-rose-600 bg-rose-50 border-rose-200 hover:bg-rose-100'];
+                const keys = ['widget.fitness.light', 'widget.fitness.moderate', 'widget.fitness.intense'];
                 return (
                   <button
                     key={intensity}
                     onClick={() => logWorkout(intensity)}
                     className={`flex flex-col items-center justify-center p-3 rounded-xl border transition-all ${colors[idx]}`}
                   >
-                    <span className="text-xs font-bold">{intensity}</span>
+                    <span className="text-xs font-bold">{t(keys[idx])}</span>
                   </button>
                 );
               })}
@@ -149,7 +148,7 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
           </div>
         ) : (
           <>
-            <div className={`text-5xl font-mono font-black tracking-tight mb-8 transition-colors duration-500 ${isWorkingOut ? (lite ? 'text-lime-400' : 'text-lime-400 drop-shadow-[0_0_15px_rgba(163,230,53,0.3)]') : 'text-slate-500'}`}>
+            <div className={`text-5xl font-mono font-black tracking-tight mb-8 transition-colors duration-500 ${isWorkingOut ? 'text-emerald-600' : 'text-slate-400'}`}>
               {formatTime(elapsedSeconds)}
             </div>
             
@@ -157,8 +156,8 @@ export const FitnessWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
               onClick={isWorkingOut ? stopWorkout : startWorkout}
               className={`w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 ${
                 isWorkingOut 
-                  ? lite ? 'bg-rose-500 text-white' : 'bg-rose-500/20 text-rose-400 border border-rose-500/50 hover:bg-rose-500/30 shadow-[0_0_20px_rgba(244,63,94,0.3)]' 
-                  : lite ? 'bg-lime-500 text-white' : 'bg-lime-400/20 text-lime-400 border border-lime-400/50 hover:bg-lime-400/30 shadow-[0_0_20px_rgba(163,230,53,0.2)]'
+                  ? 'bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 shadow-sm' 
+                  : 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 shadow-sm'
               }`}
             >
               {isWorkingOut ? <Square size={24} className="fill-current" /> : <Play size={28} className="fill-current ml-1" />}

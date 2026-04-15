@@ -1,10 +1,13 @@
+// src/components/widgets/FocusEngine.tsx
 import React from 'react';
 import { useFocusTimer } from '../../hooks/useFocusTimer';
 import { Play, Pause, Square } from 'lucide-react';
+import { useTranslation } from '../../store/useTranslation';
 
 // +++ أضيف بناءً على طلبك +++
 export function FocusEngine() {
   const { timeLeft, isRunning, mode, activeTaskTitle, toggleTimer, stopTimer, totalTime } = useFocusTimer();
+  const { t } = useTranslation();
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -20,13 +23,13 @@ export function FocusEngine() {
   return (
     <div
       id="focus-engine"
-      className={`bg-indigo-900/30 backdrop-blur-md rounded-2xl border border-indigo-500/20 p-6 flex flex-col items-center justify-center transition-shadow duration-500 h-full ${
-        isRunning && mode === 'focus' ? 'shadow-[0_0_15px_#38BDF8]' : ''
+      className={`bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col items-center justify-center transition-shadow duration-500 h-full ${
+        isRunning && mode === 'focus' ? 'shadow-[0_0_15px_rgba(56,189,248,0.2)] border-blue-200' : ''
       }`}
     >
       {activeTaskTitle && (
-        <div className="text-sm text-slate-300 mb-4 text-center truncate w-full px-4">
-          Currently Focusing on: <span className="font-semibold text-white">{activeTaskTitle}</span>
+        <div className="text-sm text-slate-500 mb-4 text-center truncate w-full px-4">
+          {t('widget.work.focusingOn')}: <span className="font-semibold text-slate-800">{activeTaskTitle}</span>
         </div>
       )}
 
@@ -39,7 +42,7 @@ export function FocusEngine() {
             stroke="currentColor"
             strokeWidth="8"
             fill="transparent"
-            className="text-slate-700"
+            className="text-slate-100"
           />
           <circle
             cx="80"
@@ -51,16 +54,16 @@ export function FocusEngine() {
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             className={`transition-all duration-1000 ease-linear ${
-              mode === 'focus' ? 'text-sky-400' : 'text-emerald-400'
+              mode === 'focus' ? 'text-blue-500' : 'text-emerald-500'
             }`}
           />
         </svg>
         <div className="absolute flex flex-col items-center">
-          <span className="font-mono text-4xl font-light text-white tracking-wider">
+          <span className="font-mono text-4xl font-light text-slate-800 tracking-wider">
             {formatTime(timeLeft)}
           </span>
           <span className="text-xs text-slate-400 uppercase tracking-widest mt-1">
-            {mode}
+            {mode === 'focus' ? t('widget.work.focus') : t('widget.work.break')}
           </span>
         </div>
       </div>
@@ -68,13 +71,13 @@ export function FocusEngine() {
       <div className="flex items-center gap-4">
         <button
           onClick={toggleTimer}
-          className="w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+          className="w-12 h-12 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors"
         >
           {isRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-1" />}
         </button>
         <button
           onClick={stopTimer}
-          className="w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+          className="w-12 h-12 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors border border-slate-200"
         >
           <Square className="w-4 h-4" />
         </button>

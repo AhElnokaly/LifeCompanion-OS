@@ -15,7 +15,7 @@ interface MonthCalendarProps {
 
 export const MonthCalendar: React.FC<MonthCalendarProps> = ({ events }) => {
   const { selectedDate, setSelectedDate, activeCalendarMode } = useStore();
-  const { language } = useTranslation();
+  const { language, t } = useTranslation();
 
   const formatNum = (num: number) => {
     return new Intl.NumberFormat(language === 'ar' ? 'ar-EG' : 'en-US').format(num);
@@ -96,17 +96,17 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({ events }) => {
   };
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden">
+    <div className="flex flex-col flex-1 overflow-hidden bg-[#0F172A]">
       {/* Month Header */}
       <div className="flex justify-between items-center p-4">
-        <button onClick={handlePrevMonth} className="p-2 hover:bg-slate-50 rounded-full transition-colors">
-          <ChevronLeft size={20} className={`text-[#1565C0] ${language === 'ar' ? 'rotate-180' : ''}`} />
+        <button onClick={handlePrevMonth} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+          <ChevronLeft size={20} className="text-[#10B981]" />
         </button>
-        <h2 className="text-sm font-black tracking-widest text-slate-800 uppercase">
+        <h2 className="text-sm font-black tracking-widest text-white uppercase">
           {getMonthHeader()}
         </h2>
-        <button onClick={handleNextMonth} className="p-2 hover:bg-slate-50 rounded-full transition-colors">
-          <ChevronRight size={20} className={`text-slate-300 ${language === 'ar' ? 'rotate-180' : ''}`} />
+        <button onClick={handleNextMonth} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+          <ChevronRight size={20} className="text-slate-400" />
         </button>
       </div>
 
@@ -114,7 +114,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({ events }) => {
       <div className="px-4 pb-4 flex-1 flex flex-col">
         <div className="grid grid-cols-7 gap-1 text-center mb-2 flex-shrink-0">
           {displayDaysOfWeek.map(day => (
-            <div key={day} className="text-[10px] font-black text-slate-400 tracking-tighter">{day}</div>
+            <div key={day} className="text-[10px] font-black text-slate-500 tracking-tighter">{day}</div>
           ))}
         </div>
         <div className="grid grid-cols-7 grid-rows-6 gap-1 text-center flex-1">
@@ -145,18 +145,18 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({ events }) => {
               <div 
                 key={index} 
                 className={`flex flex-col items-center justify-center relative cursor-pointer rounded-2xl transition-all ${
-                  isSelected ? 'bg-[#1565C0] text-white shadow-lg scale-105 z-10' : 'hover:bg-slate-50'
+                  isSelected ? 'bg-[#10B981] text-white shadow-lg scale-105 z-10' : 'hover:bg-white/5'
                 }`}
                 onClick={() => setSelectedDate(item.date)}
               >
                 <span className={`text-base sm:text-lg font-black ${
-                  isSelected ? 'text-white' : item.isCurrentMonth ? 'text-slate-800' : 'text-slate-300'
+                  isSelected ? 'text-white' : item.isCurrentMonth ? 'text-slate-200' : 'text-slate-600'
                 }`}>
                   {formatNum(primaryDay)}
                 </span>
                 
                 <span className={`text-[8px] font-bold -mt-1 uppercase tracking-tighter ${
-                  isSelected ? 'text-blue-100' : 'text-slate-400'
+                  isSelected ? 'text-emerald-100' : 'text-slate-500'
                 }`}>
                   {secondaryLabel}
                 </span>

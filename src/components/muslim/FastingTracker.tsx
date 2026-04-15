@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Utensils, Clock, Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../core/db';
+import { Coordinates, CalculationMethod, PrayerTimes } from 'adhan';
 
 const FASTING_TYPES = [
   { id: 'monday_thursday', title: 'Mon/Thu', desc: 'Sunnah Fasting' },
@@ -13,6 +14,38 @@ const FASTING_TYPES = [
 export const FastingTracker: React.FC = () => {
   const today = new Date().toISOString().split('T')[0];
   const logs = useLiveQuery(() => db.muslimFasting.where('date').equals(today).toArray()) || [];
+  
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [maghribTime, setMaghribTime] = useState<Date | null>(null);
+  const [countdown, setCountdown] = useState<string>('');
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    // Calculate Maghrib time (using a default location for now, ideally from settings)
+    const coordinates = new Coordinates(30.0444, 31.2357); // Cairo as default
+    const params = CalculationMethod.Egyptian();
+    const date = new Date();
+    const prayerTimes = new PrayerTimes(coordinates, date, params);
+    setMaghribTime(prayerTimes.maghrib);
+  }, []);
+
+  useEffect(() => {
+    if (maghribTime) {
+      const diff = maghribTime.getTime() - currentTime.getTime();
+      if (diff > 0) {
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        setCountdown(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+      } else {
+        setCountdown('00:00:00');
+      }
+    }
+  }, [currentTime, maghribTime]);
 
   const handleToggleFast = async (typeId: string) => {
     const existing = logs.find(l => l.type === typeId);
@@ -61,7 +94,7 @@ export const FastingTracker: React.FC = () => {
         })}
       </div>
 
-      {logs.length > 0 && (
+      {logs.length > 0 && maghribTime && (
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -73,11 +106,13 @@ export const FastingTracker: React.FC = () => {
             </div>
             <div>
               <h4 className="text-sm font-black uppercase tracking-widest">Iftar Countdown</h4>
-              <p className="text-[10px] font-bold text-white/80 uppercase tracking-widest">Maghrib at 18:30</p>
+              <p className="text-[10px] font-bold text-white/80 uppercase tracking-widest">
+                Maghrib at {maghribTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </p>
             </div>
           </div>
-          <div className="text-2xl font-black tracking-tighter">
-            04:15
+          <div className="text-2xl font-black tracking-tighter tabular-nums">
+            {countdown}
           </div>
         </motion.div>
       )}

@@ -6,6 +6,7 @@ import { useStore } from '../store/useStore';
 import { Settings, Power, Plus, Info, X } from 'lucide-react';
 import { WidgetSettingsModal } from './WidgetSettingsModal';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTranslation } from '../store/useTranslation';
 
 interface HubWidgetSectionProps {
   widgetIds: string[];
@@ -19,6 +20,7 @@ export const HubWidgetSection: React.FC<HubWidgetSectionProps> = ({ widgetIds, t
   const { triggers, setTrigger } = useStore();
   const [configuringWidgetId, setConfiguringWidgetId] = useState<string | null>(null);
   const [infoWidgetId, setInfoWidgetId] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const toggleApp = async (id: string, currentStatus: number) => {
     await db.appRegistry.update(id, { isActive: currentStatus ? 0 : 1 });
@@ -94,7 +96,7 @@ export const HubWidgetSection: React.FC<HubWidgetSectionProps> = ({ widgetIds, t
       {inactiveHubWidgets.length > 0 && (
         <div className="pt-4 border-t border-slate-200/50">
           <h3 className="text-xs font-black tracking-widest text-slate-400 uppercase mb-4 px-2">
-            Discover {title}
+            {t('hub.discover')} {title}
           </h3>
           <div className="grid grid-cols-1 gap-3">
             {inactiveHubWidgets.map(appDef => (

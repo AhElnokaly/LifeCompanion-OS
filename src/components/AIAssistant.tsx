@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Bot, X, MessageSquare, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useAIStore } from '../store/useAIStore';
+import { useTranslation } from '../store/useTranslation';
 
 export const AIAssistant: React.FC = () => {
   const { insights, isAssistantOpen, setAssistantOpen, fetchInsights, markAsRead } = useAIStore();
   const [chatInput, setChatInput] = useState('');
+  const { t } = useTranslation();
 
   useEffect(() => {
     fetchInsights();
@@ -45,7 +47,7 @@ export const AIAssistant: React.FC = () => {
             <div className="p-4 bg-[#1565C0] text-white flex justify-between items-center">
               <div className="flex items-center gap-2">
                 <Sparkles size={20} className="text-blue-200" />
-                <span className="font-bold">AI Companion</span>
+                <span className="font-bold">{t('ai.companion')}</span>
               </div>
               <button onClick={() => setAssistantOpen(false)}>
                 <X size={20} />
@@ -56,7 +58,7 @@ export const AIAssistant: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
               {insights.length > 0 ? (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recent Insights</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('ai.recentInsights')}</p>
                   {insights.map((insight) => (
                     <motion.div
                       key={insight.id}
@@ -87,7 +89,7 @@ export const AIAssistant: React.FC = () => {
                   <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-300">
                     <MessageSquare size={24} />
                   </div>
-                  <p className="text-sm font-medium text-slate-400">Everything looks great today!</p>
+                  <p className="text-sm font-medium text-slate-400">{t('ai.allGood')}</p>
                 </div>
               )}
             </div>
@@ -97,7 +99,7 @@ export const AIAssistant: React.FC = () => {
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Ask me anything..."
+                  placeholder={t('ai.askAnything')}
                   className="w-full pl-4 pr-10 py-3 bg-slate-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}

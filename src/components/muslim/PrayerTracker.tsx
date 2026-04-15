@@ -7,8 +7,8 @@ import { Coordinates, CalculationMethod, PrayerTimes } from 'adhan';
 
 export const PrayerTracker: React.FC = () => {
   const today = new Date().toISOString().split('T')[0];
-  const logs = useLiveQuery(() => db.muslimHabits.where('date').equals(today).toArray()) || [];
-  const calcMethodSetting = useLiveQuery(() => db.userSettings.get('prayer_calc_method'));
+  const logs = useLiveQuery(() => db.prayer_daily_log.where('prayer_date').equals(today).toArray()) || [];
+  const calcMethodSetting = useLiveQuery(() => db.app_settings.where('key').equals('prayer_calc_method').first());
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showSettings, setShowSettings] = useState(false);
@@ -54,20 +54,28 @@ export const PrayerTracker: React.FC = () => {
   ];
 
   const handleLogPrayer = async (prayerId: string, status: 'on_time' | 'late' | 'missed') => {
-    const existing = logs.find(l => l.prayer === prayerId);
+    const existing = logs.find(l => l.prayer_name === prayerId);
     if (existing) {
-      await db.muslimHabits.update(existing.id!, { status });
+      await db.prayer_daily_log.update(existing.id!, { status, prayed_at: Date.now() });
     } else {
-      await db.muslimHabits.add({
-        date: today,
-        prayer: prayerId,
-        status
+      await db.prayer_daily_log.add({
+        prayer_date: today,
+        prayer_name: prayerId,
+        scheduled_time: Date.now(), // Simplified for now
+        prayed_at: Date.now(),
+        status,
+        deleted_at: null
       });
     }
   };
 
   const handleMethodChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    await db.userSettings.put({ key: 'prayer_calc_method', value: e.target.value });
+    const existing = await db.app_settings.where('key').equals('prayer_calc_method').first();
+    if (existing) {
+      await db.app_settings.update(existing.id!, { value: e.target.value });
+    } else {
+      await db.app_settings.add({ key: 'prayer_calc_method', value: e.target.value });
+    }
     setShowSettings(false);
   };
 
@@ -177,7 +185,7 @@ export const PrayerTracker: React.FC = () => {
       {/* Prayers List */}
       <div className="grid grid-cols-1 gap-3">
         {prayers.map((prayer, i) => {
-          const log = logs.find(l => l.prayer === prayer.id);
+          const log = logs.find(l => l.prayer_name === prayer.id);
           const status = log?.status;
           
           return (

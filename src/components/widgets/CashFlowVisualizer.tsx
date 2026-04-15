@@ -1,13 +1,16 @@
+// src/components/widgets/CashFlowVisualizer.tsx
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { db } from '../../core/db';
 import { useEcosystemStore } from '../../store/useEcosystemStore';
+import { useTranslation } from '../../store/useTranslation';
 
 // +++ أضيف بناءً على طلبك +++
 export function CashFlowVisualizer() {
   const financeUpdateTrigger = useEcosystemStore((state) => state.financeUpdateTrigger);
   const [spent, setSpent] = useState(0);
   const dailyBudget = 500; // Example fixed budget
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchTodayExpenses = async () => {
@@ -38,8 +41,8 @@ export function CashFlowVisualizer() {
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
   return (
-    <div className="bg-emerald-900/30 backdrop-blur-md rounded-2xl border border-emerald-500/20 p-6 flex flex-col items-center justify-center h-full relative overflow-hidden">
-      <h2 className="text-sm font-medium text-slate-400 mb-6 absolute top-5 left-6">Safe to Spend</h2>
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col items-center justify-center h-full relative overflow-hidden">
+      <h2 className="text-sm font-medium text-slate-500 mb-6 absolute top-5 left-6">{t('widget.cashflow.safeToSpend')}</h2>
       
       <div className="relative flex items-end justify-center w-full mt-8">
         <svg className="w-48 h-24" viewBox="0 0 160 80">
@@ -50,7 +53,7 @@ export function CashFlowVisualizer() {
             stroke="currentColor"
             strokeWidth="12"
             strokeLinecap="round"
-            className="text-slate-700/50"
+            className="text-slate-100"
           />
           {/* Progress Arc */}
           <motion.path
@@ -63,8 +66,8 @@ export function CashFlowVisualizer() {
             initial={{ strokeDashoffset: circumference }}
             animate={{ strokeDashoffset: circumference - strokeDashoffset }}
             transition={{ duration: 1, ease: "easeOut" }}
-            className={isOverBudget ? 'text-amber-500' : 'text-sky-400'}
-            style={{ filter: isOverBudget ? 'drop-shadow(0px 0px 8px rgba(245, 158, 11, 0.6))' : 'drop-shadow(0px 0px 8px rgba(56, 189, 248, 0.6))' }}
+            className={isOverBudget ? 'text-rose-500' : 'text-emerald-500'}
+            style={{ filter: isOverBudget ? 'drop-shadow(0px 0px 8px rgba(244, 63, 94, 0.4))' : 'drop-shadow(0px 0px 8px rgba(16, 185, 129, 0.4))' }}
           />
         </svg>
         
@@ -73,12 +76,12 @@ export function CashFlowVisualizer() {
             key={remaining}
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className={`text-4xl font-bold tracking-tight font-mono ${isOverBudget ? 'text-amber-400' : 'text-white'}`}
+            className={`text-4xl font-bold tracking-tight font-mono ${isOverBudget ? 'text-rose-500' : 'text-slate-800'}`}
           >
             ${remaining.toFixed(0)}
           </motion.span>
-          <span className="text-xs text-slate-500 mt-1 uppercase tracking-wider font-mono">
-            of ${dailyBudget}
+          <span className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
+            {t('widget.goal.of')} ${dailyBudget}
           </span>
         </div>
       </div>

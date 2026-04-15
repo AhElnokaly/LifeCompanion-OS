@@ -4,16 +4,18 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { BookOpen, Plus, Minus } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const [isQuran, setIsQuran] = useState(false);
   const [amount, setAmount] = useState(0);
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
 
   const lite = isLiteMode || performanceMode === 'lite';
 
   const GOAL = isQuran ? 20 : 50; // 20 pages for Quran, 50 for general reading
-  const label = isQuran ? 'Quran Pages' : 'Pages Read';
+  const label = isQuran ? t('widget.reading.quranPages') : t('widget.reading.pagesRead');
 
   // Fetch today's reading events
   const readingEvents = useLiveQuery(
@@ -59,24 +61,22 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progress / 100) * circumference;
 
-  const containerClass = lite
-    ? "p-5 flex flex-col h-full rounded-2xl bg-amber-900/30 border border-amber-500/20 relative overflow-hidden"
-    : "p-5 flex flex-col h-full bg-amber-900/30 backdrop-blur-xl rounded-2xl shadow-lg border border-amber-500/20 relative overflow-hidden";
+  const containerClass = "p-5 flex flex-col h-full relative overflow-hidden transition-all duration-500 bg-white border border-slate-100 rounded-2xl shadow-sm";
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <BookOpen size={16} className={isQuran ? "text-emerald-400" : "text-[#38BDF8]"} />
-            <div className={`text-lg font-mono font-bold tracking-tighter ${isQuran ? 'text-emerald-400' : 'text-[#38BDF8]'}`}>
+            <BookOpen size={16} className={isQuran ? "text-emerald-500" : "text-blue-500"} />
+            <div className={`text-lg font-mono font-bold tracking-tighter ${isQuran ? 'text-emerald-600' : 'text-blue-600'}`}>
               {amount}/{GOAL}
             </div>
           </div>
           <button
             onClick={() => handleLog(5)}
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              lite ? (isQuran ? 'bg-emerald-500 text-white' : 'bg-sky-500 text-white') : (isQuran ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' : 'bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/50')
+              isQuran ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
             }`}
           >
             <Plus size={18} />
@@ -89,8 +89,8 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
   return (
     <div className={containerClass}>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-slate-200 font-semibold flex items-center gap-2">
-          <BookOpen size={18} className={isQuran ? 'text-emerald-400' : 'text-[#38BDF8]'} />
+        <h3 className="text-slate-800 font-semibold flex items-center gap-2">
+          <BookOpen size={18} className={isQuran ? 'text-emerald-500' : 'text-blue-500'} />
           {label}
         </h3>
         
@@ -98,10 +98,10 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
         <button 
           onClick={() => setIsQuran(!isQuran)}
           className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-            isQuran ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' : 'bg-slate-800 text-slate-400 border border-slate-700'
+            isQuran ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-slate-50 text-slate-500 border border-slate-200 hover:bg-slate-100'
           }`}
         >
-          {isQuran ? 'Quran Mode' : 'General'}
+          {isQuran ? t('widget.reading.quranMode') : t('widget.reading.general')}
         </button>
       </div>
 
@@ -116,7 +116,7 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
               stroke="currentColor"
               strokeWidth="8"
               fill="transparent"
-              className="text-slate-800"
+              className="text-slate-100"
             />
             <circle
               cx="56"
@@ -127,12 +127,12 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
               fill="transparent"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
-              className={`transition-all duration-1000 ease-out ${isQuran ? 'text-emerald-400' : 'text-[#38BDF8]'}`}
+              className={`transition-all duration-1000 ease-out ${isQuran ? 'text-emerald-500' : 'text-blue-500'}`}
               strokeLinecap="round"
             />
           </svg>
           <div className="absolute flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-black text-white">{amount}</span>
+            <span className="text-2xl font-black text-slate-800">{amount}</span>
             <span className="text-[10px] text-slate-400">/ {GOAL}</span>
           </div>
         </div>
@@ -143,8 +143,8 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
             onClick={() => handleLog(5)}
             className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
               isQuran 
-                ? lite ? 'bg-emerald-900/50 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-800/50' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20' 
-                : lite ? 'bg-sky-900/50 text-sky-400 border border-sky-500/50 hover:bg-sky-800/50' : 'bg-[#38BDF8]/10 text-[#38BDF8] hover:bg-[#38BDF8]/20 border border-[#38BDF8]/20'
+                ? 'bg-emerald-50 text-emerald-600 border border-emerald-100 hover:bg-emerald-100' 
+                : 'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100'
             }`}
           >
             <Plus size={20} />
@@ -153,9 +153,7 @@ export const ReadingGoal: React.FC<MicroAppProps> = ({ mode = 'expanded', isLite
           <button
             onClick={() => handleLog(-5)}
             disabled={amount < 5}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors border disabled:opacity-50 disabled:cursor-not-allowed ${
-              lite ? 'bg-slate-700 text-slate-400 hover:bg-slate-600 border-slate-600' : 'bg-slate-800/50 text-slate-400 hover:bg-slate-700 border-slate-700'
-            }`}
+            className="w-12 h-12 rounded-xl flex items-center justify-center transition-colors border bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Minus size={20} />
             <span className="text-xs font-bold ml-1">5</span>

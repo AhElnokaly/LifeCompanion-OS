@@ -5,10 +5,12 @@ import { useFinanceStore } from '../store/useFinanceStore';
 import { Wallet, TrendingDown, TrendingUp } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 export const CashFlowWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const { recalculateTrigger, lastAction } = useFinanceStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
   const [flash, setFlash] = useState(false);
 
   const lite = isLiteMode || performanceMode === 'lite';
@@ -44,24 +46,22 @@ export const CashFlowWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isL
     }
   }, [recalculateTrigger, lastAction]);
 
-  const containerClass = lite
-    ? `p-5 flex flex-col h-full rounded-2xl bg-emerald-900/30 border border-emerald-500/20 ${flash ? 'border-rose-500' : ''}`
-    : `p-5 flex flex-col h-full transition-all duration-300 rounded-2xl bg-emerald-900/30 backdrop-blur-xl shadow-lg border border-emerald-500/20 ${
-        flash ? 'bg-rose-500/10 shadow-[inset_0_0_30px_rgba(244,63,94,0.2)]' : ''
-      }`;
+  const containerClass = `p-5 flex flex-col h-full relative overflow-hidden transition-all duration-500 bg-white border rounded-2xl shadow-sm ${
+    flash ? 'border-rose-300 bg-rose-50' : 'border-slate-100'
+  }`;
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <Wallet size={16} className={isDanger ? 'text-rose-400' : 'text-emerald-400'} />
-            <div className={`text-lg font-mono font-bold tracking-tighter ${isDanger ? 'text-rose-400' : 'text-emerald-400'}`}>
+            <Wallet size={16} className={isDanger ? 'text-rose-500' : 'text-emerald-500'} />
+            <div className={`text-lg font-mono font-bold tracking-tighter ${isDanger ? 'text-rose-600' : 'text-emerald-600'}`}>
               ${safeToSpend.toFixed(0)}
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            /day
+            {t('widget.cashflow.perDay')}
           </span>
         </div>
       </div>
@@ -71,30 +71,30 @@ export const CashFlowWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isL
   return (
     <div className={containerClass}>
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-slate-200 font-semibold flex items-center gap-2">
-          <Wallet size={18} className={isDanger ? 'text-rose-400' : 'text-[#38BDF8]'} />
-          Cash Flow
+        <h3 className="text-slate-800 font-semibold flex items-center gap-2">
+          <Wallet size={18} className={isDanger ? 'text-rose-500' : 'text-blue-500'} />
+          {t('widget.cashflow.title')}
         </h3>
-        <span className="text-xs font-bold text-slate-400 bg-slate-800 px-2 py-1 rounded-full">
-          {daysLeft} days left
+        <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-full">
+          {daysLeft} {t('widget.cashflow.daysLeft')}
         </span>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center mb-6">
-        <p className="text-sm text-slate-400 mb-1">Safe to Spend Today</p>
-        <div className={`text-4xl font-black tracking-tight ${isDanger ? 'text-rose-400' : 'text-emerald-400'}`}>
+        <p className="text-sm text-slate-500 mb-1">{t('widget.cashflow.safeToSpend')}</p>
+        <div className={`text-4xl font-black tracking-tight ${isDanger ? 'text-rose-600' : 'text-emerald-600'}`}>
           ${safeToSpend.toFixed(0)}
         </div>
-        <p className="text-xs text-slate-500 mt-2">
-          Remaining: ${remaining.toFixed(0)} / ${MONTHLY_BUDGET}
+        <p className="text-xs text-slate-400 mt-2 font-medium">
+          {t('widget.cashflow.remaining')}: ${remaining.toFixed(0)} / ${MONTHLY_BUDGET}
         </p>
       </div>
 
       {/* Dynamic Progress Bar */}
-      <div className="w-full h-3 bg-slate-800/50 rounded-full overflow-hidden relative">
+      <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden relative">
         <div 
           className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ease-out ${
-            isDanger ? 'bg-rose-500' : lite ? 'bg-sky-500' : 'bg-gradient-to-r from-[#38BDF8] to-emerald-400'
+            isDanger ? 'bg-rose-500' : 'bg-gradient-to-r from-blue-400 to-emerald-400'
           }`}
           style={{ width: `${progress}%` }}
         />

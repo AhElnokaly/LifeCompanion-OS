@@ -1,6 +1,8 @@
+// src/components/CelestialHeader.tsx
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { useTranslation } from '../store/useTranslation';
 import moment from 'moment-hijri';
 
 const copticMonths = [
@@ -23,6 +25,7 @@ export const CelestialHeader: React.FC = () => {
   const { celestialTimes, activeCalendarMode } = useStore();
   const { performanceMode } = useSettingsStore();
   const [radius, setRadius] = useState(150);
+  const { language } = useTranslation();
 
   useEffect(() => {
     if (performanceMode === 'lite') return; // Stop live animation
@@ -77,7 +80,7 @@ export const CelestialHeader: React.FC = () => {
   const y = Math.sin(theta) * radius;
 
   const gregorianDay = time.getDate();
-  const gregorianMonth = new Intl.DateTimeFormat('en-US', { month: 'long' }).format(time);
+  const gregorianMonth = new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-US', { month: 'long' }).format(time);
   const gregorianYear = time.getFullYear();
   const gregorian = `${gregorianDay} ${gregorianMonth} ${gregorianYear} AD`;
 
@@ -164,8 +167,9 @@ export const CelestialHeader: React.FC = () => {
           <div 
             className="text-5xl md:text-6xl font-bold tracking-tight" 
             style={{ color: '#F8FAFC' }}
+            dir="ltr"
           >
-            {time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
+            {time.toLocaleTimeString(language === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}
           </div>
           
           <div 

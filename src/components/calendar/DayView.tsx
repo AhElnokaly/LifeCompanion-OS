@@ -12,7 +12,7 @@ interface DayViewProps {
 
 export const DayView: React.FC<DayViewProps> = ({ events }) => {
   const { selectedDate } = useStore();
-  const { language } = useTranslation();
+  const { language, t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const dayEvents = events
@@ -53,12 +53,12 @@ export const DayView: React.FC<DayViewProps> = ({ events }) => {
   const dateStr = `${dayName}، ${formatNum(selectedDate.getDate())} ${monthName}`;
 
   return (
-    <div className="flex flex-col flex-1 overflow-hidden bg-white">
+    <div className="flex flex-col flex-1 overflow-hidden bg-[#0F172A]">
       {/* Day Header */}
-      <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-        <h3 className="text-sm font-bold text-slate-800">{dateStr}</h3>
+      <div className="px-4 py-3 border-b border-white/5 flex items-center justify-between bg-[#1E293B]">
+        <h3 className="text-sm font-bold text-white">{dateStr}</h3>
         <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
-          {dayEvents.length} {language === 'ar' ? 'أحداث' : 'Events'}
+          {dayEvents.length} {t('calendar.events')}
         </span>
       </div>
 
@@ -68,8 +68,8 @@ export const DayView: React.FC<DayViewProps> = ({ events }) => {
           {hours.map(hour => {
             const timeString = new Date(0, 0, 0, hour).toLocaleTimeString(language === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
             return (
-              <div key={hour} className="absolute w-full border-t border-slate-100 flex items-start" style={{ top: `${hour * 60}px` }}>
-                <span className={`text-[10px] font-black text-slate-300 -mt-2.5 ${language === 'ar' ? 'pl-4' : 'pr-4'} bg-white z-10 uppercase tracking-tighter`}>
+              <div key={hour} className="absolute w-full border-t border-white/5 flex items-start" style={{ top: `${hour * 60}px` }}>
+                <span className="text-[10px] font-black text-slate-500 -mt-2.5 pr-4 bg-[#0F172A] z-10 uppercase tracking-tighter">
                   {timeString}
                 </span>
               </div>
@@ -87,23 +87,23 @@ export const DayView: React.FC<DayViewProps> = ({ events }) => {
             return (
               <motion.div
                 key={e.id}
-                initial={{ opacity: 0, x: language === 'ar' ? -20 : 20 }}
+                initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className={`absolute ${language === 'ar' ? 'right-16 left-0' : 'left-16 right-0'} p-3 rounded-2xl border shadow-sm flex flex-col justify-center overflow-hidden group hover:shadow-md transition-all cursor-pointer ${
-                  e.sourceApp === 'muslim-habits' ? 'bg-emerald-50 border-emerald-100' : 
-                  e.sourceApp === 'water-intake' ? 'bg-sky-50 border-sky-100' : 
-                  e.sourceApp === 'work-manager' ? 'bg-amber-50 border-amber-100' : 
-                  'bg-blue-50 border-blue-100'
+                className={`absolute left-16 right-0 p-3 rounded-2xl border shadow-sm flex flex-col justify-center overflow-hidden group hover:shadow-md transition-all cursor-pointer ${
+                  e.sourceApp === 'muslim-habits' ? 'bg-[#1E293B] border-emerald-500/30' : 
+                  e.sourceApp === 'water-intake' ? 'bg-[#1E293B] border-sky-500/30' : 
+                  e.sourceApp === 'work-manager' ? 'bg-[#1E293B] border-amber-500/30' : 
+                  'bg-[#1E293B] border-blue-500/30'
                 }`}
                 style={{ top: `${top}px`, height: `${height}px` }}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`w-1 h-full absolute ${language === 'ar' ? 'right-0 rounded-l-full' : 'left-0 rounded-r-full'} ${getAppColor(e.sourceApp)}`} />
+                  <div className={`w-1 h-full absolute left-0 rounded-r-full ${getAppColor(e.sourceApp)}`} />
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs font-black text-slate-800 truncate uppercase tracking-tight">{e.title}</h4>
+                    <h4 className="text-xs font-black text-white truncate uppercase tracking-tight">{e.title}</h4>
                     <p className="text-[9px] font-bold text-slate-400 truncate uppercase tracking-widest mt-0.5">{e.sourceApp}</p>
                   </div>
-                  <span className={`text-[10px] font-bold text-slate-500 uppercase tracking-widest ${language === 'ar' ? 'mr-auto' : 'ml-auto'} bg-white/50 px-2 py-1 rounded-lg`}>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-auto bg-white/5 px-2 py-1 rounded-lg">
                     {startDate.toLocaleTimeString(language === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
                   </span>
                 </div>
@@ -114,10 +114,10 @@ export const DayView: React.FC<DayViewProps> = ({ events }) => {
           {/* Current Time Indicator */}
           {new Date().toDateString() === selectedDate.toDateString() && (
             <div 
-              className={`absolute ${language === 'ar' ? 'right-16 left-0' : 'left-16 right-0'} border-t-2 border-red-500 z-20 flex items-center`}
+              className="absolute left-16 right-0 border-t-2 border-[#10B981] z-20 flex items-center"
               style={{ top: `${(new Date().getHours() + new Date().getMinutes() / 60) * 60}px` }}
             >
-              <div className={`w-2 h-2 bg-red-500 rounded-full ${language === 'ar' ? '-mr-1' : '-ml-1'}`} />
+              <div className="w-2 h-2 bg-[#10B981] rounded-full -ml-1 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
             </div>
           )}
         </div>

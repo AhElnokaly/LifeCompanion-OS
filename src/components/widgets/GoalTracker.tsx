@@ -1,8 +1,10 @@
+// src/components/widgets/GoalTracker.tsx
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { db } from '../../core/db';
 import { useEcosystemStore } from '../../store/useEcosystemStore';
 import { Target } from 'lucide-react';
+import { useTranslation } from '../../store/useTranslation';
 
 // +++ أضيف بناءً على طلبك +++
 export function GoalTracker() {
@@ -10,6 +12,7 @@ export function GoalTracker() {
   const [saved, setSaved] = useState(0);
   const [showParticles, setShowParticles] = useState(false);
   const goalAmount = 10000; // Example goal
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchSavings = async () => {
@@ -46,7 +49,7 @@ export function GoalTracker() {
   };
 
   return (
-    <div className="bg-cyan-900/30 backdrop-blur-md rounded-2xl border border-cyan-500/20 p-5 flex flex-col h-full relative overflow-hidden">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex flex-col h-full relative overflow-hidden">
       <AnimatePresence>
         {showParticles && (
           <motion.div 
@@ -56,21 +59,21 @@ export function GoalTracker() {
             className="absolute inset-0 pointer-events-none z-0"
           >
             {/* Simple particle effect simulation */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-500/20 via-transparent to-transparent animate-pulse" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent animate-pulse" />
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="flex justify-between items-start mb-4 z-10">
         <div>
-          <h2 className="text-sm font-medium text-slate-400 flex items-center gap-2">
-            <Target className="w-4 h-4" /> Emergency Fund
+          <h2 className="text-sm font-medium text-slate-500 flex items-center gap-2">
+            <Target className="w-4 h-4" /> {t('widget.goal.emergencyFund')}
           </h2>
-          <div className="text-2xl font-bold text-white mt-1">
-            ${saved.toLocaleString()} <span className="text-sm font-normal text-slate-500">/ ${goalAmount.toLocaleString()}</span>
+          <div className="text-2xl font-bold text-slate-800 mt-1">
+            ${saved.toLocaleString()} <span className="text-sm font-normal text-slate-400">/ ${goalAmount.toLocaleString()}</span>
           </div>
         </div>
-        <div className="bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2 py-1 rounded-md border border-emerald-500/20">
+        <div className="bg-emerald-50 text-emerald-600 text-xs font-bold px-2 py-1 rounded-md border border-emerald-100">
           {progress.toFixed(1)}%
         </div>
       </div>
@@ -84,7 +87,7 @@ export function GoalTracker() {
             stroke="currentColor"
             strokeWidth="2"
             strokeDasharray="4 4"
-            className="text-slate-600"
+            className="text-slate-200"
           />
           {/* Actual Progress Curve */}
           <motion.path
@@ -93,7 +96,7 @@ export function GoalTracker() {
             stroke="currentColor"
             strokeWidth="3"
             strokeLinecap="round"
-            className="text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+            className="text-emerald-500 drop-shadow-[0_0_8px_rgba(16,185,129,0.3)]"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
             transition={{ duration: 1.5, ease: "easeOut" }}

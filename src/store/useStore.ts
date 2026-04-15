@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 // +++ أضيف بناءً على طلبك +++
-export type Tab = 'calendar' | 'work' | 'add' | 'muslim' | 'finance' | 'settings';
+export type Tab = 'home' | 'add' | 'settings';
 export type CalendarSystem = 'gregorian' | 'hijri' | 'coptic';
 
 interface GlobalState {
@@ -16,6 +16,8 @@ interface GlobalState {
   currentTab: Tab;
   previousTab: Tab;
   setCurrentTab: (tab: Tab) => void;
+  activeApp: string | null;
+  setActiveApp: (app: string | null) => void;
   activeCalendarMode: CalendarSystem;
   setActiveCalendarMode: (cal: CalendarSystem) => void;
   selectedDate: Date;
@@ -33,12 +35,15 @@ export const useStore = create<GlobalState>((set) => ({
   })),
   celestialTimes: { sunrise: null, sunset: null },
   setCelestialTimes: (times) => set({ celestialTimes: times }),
-  currentTab: 'calendar',
-  previousTab: 'calendar',
+  currentTab: 'home',
+  previousTab: 'home',
   setCurrentTab: (tab) => set((state) => ({ 
     previousTab: state.currentTab !== 'add' ? state.currentTab : state.previousTab,
-    currentTab: tab 
+    currentTab: tab,
+    activeApp: null // Reset active app when changing main tabs
   })),
+  activeApp: null,
+  setActiveApp: (app) => set({ activeApp: app }),
   activeCalendarMode: 'gregorian',
   setActiveCalendarMode: (cal) => set({ activeCalendarMode: cal }),
   selectedDate: new Date(),

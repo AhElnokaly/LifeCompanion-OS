@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { MoreVertical, CheckCircle2, Clock } from 'lucide-react';
 import { Project, db } from '../../core/db';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useTranslation } from '../../store/useTranslation';
 
 interface ProjectCardProps {
   project: Project;
@@ -13,6 +14,7 @@ interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) => {
   const tasks = useLiveQuery(() => db.tasks.where('projectId').equals(project.id!).toArray()) || [];
+  const { t } = useTranslation();
   
   const completedTasks = tasks.filter(t => t.isCompleted).length;
   const totalTasks = tasks.length;
@@ -36,7 +38,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) =>
           <div className="flex items-center gap-2 mb-1">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: project.color }} />
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-              {project.status === 'active' ? 'IN PROGRESS' : 'COMPLETED'}
+              {project.status === 'active' ? t('work.inProgress') : t('work.completed')}
             </span>
           </div>
           <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight leading-tight group-hover:text-[#1565C0] transition-colors">
@@ -51,7 +53,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick }) =>
       {/* Progress Bar */}
       <div className="mb-4">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Progress</span>
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{t('work.progress')}</span>
           <span className="text-[10px] font-black text-slate-800 uppercase tracking-widest">{progress}%</span>
         </div>
         <div className="h-2 bg-slate-50 rounded-full overflow-hidden border border-slate-100/50">

@@ -172,7 +172,7 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
     return () => clearInterval(interval);
   }, [prayerTimes, setTriggerActive, lite, language, prayerCalculationMethod]);
 
-  if (!todayEvents) return <div className="p-4 text-[#F8FAFC]">Loading...</div>;
+  if (!todayEvents) return <div className="p-4 text-slate-800">Loading...</div>;
 
   const markDone = async (id?: number, prayerName?: string) => {
     if (id) {
@@ -194,9 +194,7 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
 
   const prayersList = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
-  const containerClass = lite 
-    ? "p-5 flex flex-col h-full justify-between bg-slate-800 rounded-2xl border border-slate-700 relative" 
-    : "p-5 flex flex-col h-full justify-between bg-[#1E293B]/60 backdrop-blur-xl rounded-2xl border border-white/5 shadow-lg relative";
+  const containerClass = "p-5 flex flex-col h-full justify-between relative overflow-hidden transition-all duration-500 bg-white border border-slate-100 rounded-2xl shadow-sm";
 
   const getTranslatedPrayerName = (name: string) => {
     const key = `prayer.${name.toLowerCase()}`;
@@ -208,10 +206,10 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
       <div className={containerClass}>
         <div className="flex justify-between items-center">
           <div>
-            <h4 className="text-xs font-medium text-slate-400">{t('prayer.next')}</h4>
-            <h2 className="text-lg font-bold text-[#38BDF8]">{nextPrayerName ? getTranslatedPrayerName(nextPrayerName) : 'Prayer'}</h2>
+            <h4 className="text-xs font-medium text-slate-500">{t('prayer.next')}</h4>
+            <h2 className="text-lg font-bold text-blue-600">{nextPrayerName ? getTranslatedPrayerName(nextPrayerName) : 'Prayer'}</h2>
           </div>
-          <div className="text-xl font-mono font-black tracking-tight text-white" dir="ltr">
+          <div className="text-xl font-mono font-black tracking-tight text-slate-800" dir="ltr">
             {countdown || '--:--'}
           </div>
         </div>
@@ -224,26 +222,26 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
       {/* Settings Button */}
       <button 
         onClick={() => setShowSettings(!showSettings)}
-        className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+        className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors"
       >
         <Settings size={18} />
       </button>
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="absolute inset-0 z-10 bg-slate-900/95 backdrop-blur-md rounded-2xl p-5 flex flex-col">
+        <div className="absolute inset-0 z-10 bg-white/95 backdrop-blur-md rounded-2xl p-5 flex flex-col">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-white font-bold">{language === 'ar' ? 'طريقة الحساب' : 'Calculation Method'}</h3>
-            <button onClick={() => setShowSettings(false)} className="text-slate-400 hover:text-white">
+            <h3 className="text-slate-800 font-bold">{language === 'ar' ? 'طريقة الحساب' : 'Calculation Method'}</h3>
+            <button onClick={() => setShowSettings(false)} className="text-slate-500 hover:text-slate-800">
               <X size={20} />
             </button>
           </div>
           
           <div className="flex-1 overflow-y-auto pr-2 space-y-2 custom-scrollbar">
             {CALCULATION_METHODS.map(method => (
-              <div key={method.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/50 transition-colors">
+              <div key={method.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors">
                 <button 
-                  className={`flex-1 text-left ${prayerCalculationMethod === method.id ? 'text-[#38BDF8] font-bold' : 'text-slate-300'}`}
+                  className={`flex-1 text-left ${prayerCalculationMethod === method.id ? 'text-blue-600 font-bold' : 'text-slate-600'}`}
                   onClick={() => {
                     setPrayerCalculationMethod(method.id);
                     setShowSettings(false);
@@ -253,7 +251,7 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
                 </button>
                 <button 
                   onClick={() => setInfoMethod(infoMethod === method.id ? null : method.id)}
-                  className="text-slate-500 hover:text-[#38BDF8] p-1"
+                  className="text-slate-400 hover:text-blue-600 p-1"
                 >
                   <Info size={16} />
                 </button>
@@ -265,16 +263,16 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
 
       {/* Info Modal */}
       {infoMethod && showSettings && (
-        <div className="absolute inset-x-4 bottom-4 z-20 bg-slate-800 border border-slate-700 rounded-xl p-4 shadow-2xl">
+        <div className="absolute inset-x-4 bottom-4 z-20 bg-white border border-slate-200 rounded-xl p-4 shadow-xl">
           <div className="flex justify-between items-start mb-2">
-            <h4 className="text-[#38BDF8] font-bold text-sm">
+            <h4 className="text-blue-600 font-bold text-sm">
               {CALCULATION_METHODS.find(m => m.id === infoMethod)?.name}
             </h4>
-            <button onClick={() => setInfoMethod(null)} className="text-slate-400 hover:text-white">
+            <button onClick={() => setInfoMethod(null)} className="text-slate-400 hover:text-slate-600">
               <X size={16} />
             </button>
           </div>
-          <p className="text-slate-300 text-xs leading-relaxed">
+          <p className="text-slate-600 text-xs leading-relaxed">
             {language === 'ar' 
               ? CALCULATION_METHODS.find(m => m.id === infoMethod)?.descAr 
               : CALCULATION_METHODS.find(m => m.id === infoMethod)?.desc}
@@ -283,14 +281,14 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
       )}
 
       <div className="flex flex-col items-center">
-        <h4 className="text-sm font-medium text-slate-400 mb-1">{t('prayer.next')}</h4>
-        <h2 className="text-2xl font-bold text-[#38BDF8]">{nextPrayerName ? getTranslatedPrayerName(nextPrayerName) : 'Prayer'}</h2>
-        <div className="text-4xl font-mono font-black tracking-tight text-white my-4" dir="ltr">
+        <h4 className="text-sm font-medium text-slate-500 mb-1">{t('prayer.next')}</h4>
+        <h2 className="text-2xl font-bold text-blue-600">{nextPrayerName ? getTranslatedPrayerName(nextPrayerName) : 'Prayer'}</h2>
+        <div className="text-4xl font-mono font-black tracking-tight text-slate-800 my-4" dir="ltr">
           {countdown || '--:--:--'}
         </div>
       </div>
 
-      <div className="flex justify-between items-center mt-auto pt-4 border-t border-slate-700/50">
+      <div className="flex justify-between items-center mt-auto pt-4 border-t border-slate-100">
         {prayersList.map((prayerName) => {
           const event = todayEvents.find(e => e.title.toLowerCase() === prayerName.toLowerCase());
           const isCompleted = event?.isCompleted;
@@ -303,8 +301,8 @@ export const MuslimHabits: React.FC<MicroAppProps> = ({ setTriggerActive, mode =
                 disabled={isCompleted || !event}
                 className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                   isCompleted 
-                    ? lite ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]' 
-                    : lite ? 'bg-slate-700 text-slate-300' : 'bg-slate-800/50 text-slate-400 border border-slate-700 hover:bg-slate-700'
+                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' 
+                    : 'bg-slate-50 text-slate-500 border border-slate-200 hover:bg-slate-100'
                 }`}
               >
                 <span className="text-xs font-bold">{translatedName[0]}</span>

@@ -5,16 +5,18 @@ import { useFinanceStore } from '../store/useFinanceStore';
 import { Target, Sparkles } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 export const GoalWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const { recalculateTrigger, lastAction } = useFinanceStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
   const [celebrate, setCelebrate] = useState(false);
 
   const lite = isLiteMode || performanceMode === 'lite';
 
   const GOAL_AMOUNT = 5000; // Example goal
-  const GOAL_NAME = "Emergency Fund";
+  const GOAL_NAME = t('widget.goal.emergencyFund');
 
   const logs = useLiveQuery(() => {
     return db.financeLog
@@ -34,24 +36,22 @@ export const GoalWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
     }
   }, [recalculateTrigger, lastAction]);
 
-  const containerClass = lite
-    ? `p-5 flex flex-col h-full rounded-2xl bg-cyan-900/30 border border-cyan-500/20 relative overflow-hidden ${celebrate ? 'border-emerald-500' : ''}`
-    : `p-5 flex flex-col h-full transition-all duration-500 rounded-2xl bg-cyan-900/30 backdrop-blur-xl shadow-lg border border-cyan-500/20 relative overflow-hidden ${
-        celebrate ? 'shadow-[inset_0_0_50px_rgba(52,211,153,0.3)]' : ''
-      }`;
+  const containerClass = `p-5 flex flex-col h-full relative overflow-hidden transition-all duration-500 bg-white border rounded-2xl shadow-sm ${
+    celebrate ? 'border-emerald-300 bg-emerald-50' : 'border-slate-100'
+  }`;
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <Target size={16} className="text-emerald-400" />
-            <div className="text-lg font-mono font-bold tracking-tighter text-emerald-400">
+            <Target size={16} className="text-emerald-500" />
+            <div className="text-lg font-mono font-bold tracking-tighter text-emerald-600">
               {progress.toFixed(0)}%
             </div>
           </div>
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-            Goal
+            {t('widget.goal.title')}
           </span>
         </div>
       </div>
@@ -69,31 +69,31 @@ export const GoalWidget: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteM
 
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-slate-200 font-semibold flex items-center gap-2">
-            <Target size={18} className="text-emerald-400" />
+          <h3 className="text-slate-800 font-semibold flex items-center gap-2">
+            <Target size={18} className="text-emerald-500" />
             {GOAL_NAME}
           </h3>
-          <span className="text-xs font-bold text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">
+          <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-1 rounded-full">
             {progress.toFixed(1)}%
           </span>
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center mb-6">
-          <div className="text-3xl font-black tracking-tight text-white">
+          <div className="text-3xl font-black tracking-tight text-slate-800">
             ${savedAmount.toFixed(0)}
           </div>
-          <p className="text-xs text-slate-500 mt-1">
-            of ${GOAL_AMOUNT} goal
+          <p className="text-xs text-slate-500 mt-1 font-medium">
+            {t('widget.goal.of')} ${GOAL_AMOUNT} {t('widget.goal.goal')}
           </p>
         </div>
 
         {/* S-Curve Style Progress (Simplified as a sleek bar with a glowing dot) */}
-        <div className="w-full h-2 bg-slate-800/50 rounded-full relative mt-auto">
+        <div className="w-full h-2 bg-slate-100 rounded-full relative mt-auto">
           <div 
-            className="absolute top-0 left-0 h-full bg-emerald-400 rounded-full transition-all duration-1000 ease-out"
+            className="absolute top-0 left-0 h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-out"
             style={{ width: `${progress}%` }}
           >
-            {!lite && <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-[0_0_10px_rgba(52,211,153,1)]" />}
+            {!lite && <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-sm border border-emerald-200" />}
           </div>
         </div>
       </div>

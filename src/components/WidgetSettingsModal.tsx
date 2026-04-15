@@ -1,7 +1,9 @@
+// src/components/WidgetSettingsModal.tsx
 import React, { useState, useEffect } from 'react';
 import { X, Save, Bell, Clock, Settings2, Shield } from 'lucide-react';
 import { db } from '../core/db';
 import { NotificationService } from '../utils/notifications';
+import { useTranslation } from '../store/useTranslation';
 
 interface WidgetSettingsModalProps {
   widgetId: string;
@@ -11,6 +13,7 @@ interface WidgetSettingsModalProps {
 export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widgetId, onClose }) => {
   const [settings, setSettings] = useState<any>({});
   const [isLoading, setIsLoading] = useState(true);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -56,22 +59,22 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
   };
 
   const renderSettingsContent = () => {
-    if (isLoading) return <div className="p-8 text-center text-slate-400">Loading...</div>;
+    if (isLoading) return <div className="p-8 text-center text-slate-400">{t('widget.settings.loading')}</div>;
 
     switch (widgetId) {
       case 'focus-engine':
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Work Duration (minutes)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.workDuration')}</label>
               <input type="number" value={settings.workDuration || 25} onChange={(e) => updateSetting('workDuration', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Short Break (minutes)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.shortBreak')}</label>
               <input type="number" value={settings.shortBreak || 5} onChange={(e) => updateSetting('shortBreak', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
             <div className="flex items-center justify-between mt-4">
-              <span className="text-sm font-medium text-slate-300">Auto-start Breaks</span>
+              <span className="text-sm font-medium text-slate-300">{t('widget.settings.autoStartBreaks')}</span>
               <input type="checkbox" checked={settings.autoStartBreaks || false} onChange={(e) => updateSetting('autoStartBreaks', e.target.checked)} className="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900" />
             </div>
           </div>
@@ -80,21 +83,21 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Calculation Method</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.calcMethod')}</label>
               <select value={settings.calculationMethod || 'egypt'} onChange={(e) => updateSetting('calculationMethod', e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
-                <option value="egypt">Egyptian General Authority of Survey</option>
-                <option value="makkah">Umm Al-Qura University, Makkah</option>
-                <option value="mwl">Muslim World League</option>
-                <option value="isna">Islamic Society of North America (ISNA)</option>
+                <option value="egypt">{t('widget.settings.egypt')}</option>
+                <option value="makkah">{t('widget.settings.makkah')}</option>
+                <option value="mwl">{t('widget.settings.mwl')}</option>
+                <option value="isna">{t('widget.settings.isna')}</option>
               </select>
             </div>
             <div className="flex items-center justify-between mt-4">
-              <span className="text-sm font-medium text-slate-300">Enable Notifications</span>
+              <span className="text-sm font-medium text-slate-300">{t('widget.settings.enableNotifications')}</span>
               <input type="checkbox" checked={settings.notificationsEnabled || false} onChange={(e) => updateSetting('notificationsEnabled', e.target.checked)} className="w-5 h-5 rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-slate-900" />
             </div>
             {settings.notificationsEnabled && (
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-slate-300">Pre-Adhan Alert (minutes before)</label>
+                <label className="text-sm font-medium text-slate-300">{t('widget.settings.preAdhanAlert')}</label>
                 <input type="number" value={settings.preAdhanAlert || 15} onChange={(e) => updateSetting('preAdhanAlert', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
               </div>
             )}
@@ -104,7 +107,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Primary Currency</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.primaryCurrency')}</label>
               <select value={settings.currency || 'USD'} onChange={(e) => updateSetting('currency', e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white">
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
@@ -113,7 +116,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Monthly Budget Limit</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.monthlyBudget')}</label>
               <input type="number" value={settings.monthlyBudget || 1000} onChange={(e) => updateSetting('monthlyBudget', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
           </div>
@@ -122,7 +125,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Daily Goal (ml)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.dailyGoal')}</label>
               <input type="number" value={settings.dailyGoal || 2500} onChange={(e) => updateSetting('dailyGoal', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
           </div>
@@ -131,11 +134,11 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Quran Daily Goal (pages)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.quranGoal')}</label>
               <input type="number" value={settings.quranGoal || 20} onChange={(e) => updateSetting('quranGoal', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">General Daily Goal (pages)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.generalGoal')}</label>
               <input type="number" value={settings.generalGoal || 50} onChange={(e) => updateSetting('generalGoal', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
           </div>
@@ -144,7 +147,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         return (
           <div className="space-y-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-slate-300">Fasting Goal (hours)</label>
+              <label className="text-sm font-medium text-slate-300">{t('widget.settings.fastingGoal')}</label>
               <input type="number" value={settings.fastingGoal || 16} onChange={(e) => updateSetting('fastingGoal', Number(e.target.value))} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" />
             </div>
           </div>
@@ -152,9 +155,9 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
       default:
         return (
           <div className="space-y-4">
-            <p className="text-sm text-slate-400">General settings for {widgetId.replace('-', ' ')}.</p>
+            <p className="text-sm text-slate-400">{t('widget.settings.generalSettingsFor')} {widgetId.replace('-', ' ')}.</p>
             <div className="flex items-center justify-between mt-4">
-              <span className="text-sm font-medium text-slate-300">Enable Notifications</span>
+              <span className="text-sm font-medium text-slate-300">{t('widget.settings.enableNotifications')}</span>
               <input type="checkbox" checked={settings.notificationsEnabled || false} onChange={(e) => updateSetting('notificationsEnabled', e.target.checked)} className="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-slate-900" />
             </div>
           </div>
@@ -170,7 +173,7 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-800/50">
           <div className="flex items-center gap-2">
             <Settings2 size={20} className="text-blue-400" />
-            <h3 className="text-lg font-bold text-white capitalize">{widgetId.replace('-', ' ')} Settings</h3>
+            <h3 className="text-lg font-bold text-white capitalize">{widgetId.replace('-', ' ')} {t('widget.settings.title')}</h3>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors">
             <X size={20} />
@@ -185,10 +188,10 @@ export const WidgetSettingsModal: React.FC<WidgetSettingsModalProps> = ({ widget
         {/* Footer */}
         <div className="p-4 border-t border-slate-800 bg-slate-800/30 flex justify-end gap-3">
           <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
-            Cancel
+            {t('widget.settings.cancel')}
           </button>
           <button onClick={handleSave} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl shadow-lg shadow-blue-900/20 transition-colors flex items-center gap-2">
-            <Save size={16} /> Save Changes
+            <Save size={16} /> {t('widget.settings.save')}
           </button>
         </div>
       </div>

@@ -4,20 +4,22 @@ import { useFinanceStore } from '../store/useFinanceStore';
 import { Plus, Minus, PiggyBank, Receipt, ShoppingCart, Car, DollarSign } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { MicroAppProps } from '../core/WidgetRegistry';
+import { useTranslation } from '../store/useTranslation';
 
 export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLiteMode }) => {
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Food');
   const { triggerRecalculate, setLastAction } = useFinanceStore();
   const { performanceMode } = useSettingsStore();
+  const { t } = useTranslation();
 
   const lite = isLiteMode || performanceMode === 'lite';
 
   const categories = [
-    { name: 'Food', icon: ShoppingCart },
-    { name: 'Transport', icon: Car },
-    { name: 'Bills', icon: Receipt },
-    { name: 'Savings', icon: PiggyBank },
+    { name: 'Food', icon: ShoppingCart, labelKey: 'widget.finance.food' },
+    { name: 'Transport', icon: Car, labelKey: 'widget.finance.transport' },
+    { name: 'Bills', icon: Receipt, labelKey: 'widget.finance.bills' },
+    { name: 'Savings', icon: PiggyBank, labelKey: 'widget.finance.savings' },
   ];
 
   const handleLog = async (type: 'expense' | 'income' | 'savings') => {
@@ -41,18 +43,16 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
     }
   };
 
-  const containerClass = lite
-    ? "p-5 flex flex-col h-full justify-between rounded-2xl bg-teal-900/30 border border-teal-500/20"
-    : "p-5 flex flex-col h-full justify-between bg-teal-900/30 backdrop-blur-xl rounded-2xl shadow-lg border border-teal-500/20";
+  const containerClass = "p-5 flex flex-col h-full justify-between relative overflow-hidden transition-all duration-500 bg-white border border-slate-100 rounded-2xl shadow-sm";
 
   if (mode === 'compact') {
     return (
       <div className={containerClass}>
         <div className="flex justify-between items-center w-full">
           <div className="flex items-center gap-2">
-            <DollarSign size={16} className="text-emerald-400" />
-            <div className="text-lg font-mono font-bold tracking-tighter text-slate-300">
-              Log
+            <DollarSign size={16} className="text-emerald-500" />
+            <div className="text-lg font-mono font-bold tracking-tighter text-slate-800">
+              {t('widget.finance.log')}
             </div>
           </div>
           <button
@@ -60,9 +60,7 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
               const el = document.getElementById('widget-finance-logger');
               if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              lite ? 'bg-emerald-500 text-white' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50'
-            }`}
+            className="w-10 h-10 rounded-xl flex items-center justify-center transition-all bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
           >
             <Plus size={18} />
           </button>
@@ -74,18 +72,16 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
   return (
     <div className={containerClass}>
       <div>
-        <h3 className="text-slate-200 font-semibold mb-4">Quick Logger</h3>
+        <h3 className="text-slate-800 font-semibold mb-4">{t('widget.finance.quickLog')}</h3>
         
-        <div className={`flex items-center rounded-xl p-2 mb-4 border transition-colors ${
-          lite ? 'bg-slate-700 border-slate-600 focus-within:border-sky-500' : 'bg-slate-800/50 border-slate-700/50 focus-within:border-[#38BDF8]'
-        }`}>
+        <div className="flex items-center rounded-xl p-2 mb-4 border transition-colors bg-slate-50 border-slate-200 focus-within:border-emerald-500">
           <span className="text-slate-400 pl-2">$</span>
           <input
             type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
-            className="w-full bg-transparent text-2xl font-bold text-white outline-none px-2 py-1 placeholder-slate-600"
+            className="w-full bg-transparent text-2xl font-bold text-slate-800 outline-none px-2 py-1 placeholder-slate-300"
           />
         </div>
 
@@ -93,9 +89,7 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
           {categories.map((cat) => {
             const Icon = cat.icon;
             const isSelected = category === cat.name;
-            const btnClass = lite
-              ? `flex flex-col items-center justify-center p-2 rounded-xl transition-all ${isSelected ? 'bg-sky-900/50 text-sky-400 border border-sky-500/50' : 'bg-slate-700 text-slate-400 border border-transparent hover:bg-slate-600'}`
-              : `flex flex-col items-center justify-center p-2 rounded-xl transition-all ${isSelected ? 'bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/50' : 'bg-slate-800/40 text-slate-400 border border-transparent hover:bg-slate-800/80'}`;
+            const btnClass = `flex flex-col items-center justify-center p-2 rounded-xl transition-all ${isSelected ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-white text-slate-500 border border-slate-100 hover:bg-slate-50 hover:border-slate-200'}`;
             return (
               <button
                 key={cat.name}
@@ -103,7 +97,7 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
                 className={btnClass}
               >
                 <Icon size={18} className="mb-1" />
-                <span className="text-[10px] font-medium">{cat.name}</span>
+                <span className="text-[10px] font-medium">{t(cat.labelKey)}</span>
               </button>
             );
           })}
@@ -113,19 +107,15 @@ export const FinanceLogger: React.FC<MicroAppProps> = ({ mode = 'expanded', isLi
       <div className="flex gap-3">
         <button
           onClick={() => handleLog('expense')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition-colors ${
-            lite ? 'bg-rose-900/50 text-rose-400 border border-rose-500/50 hover:bg-rose-800/50' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20'
-          }`}
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition-colors bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100"
         >
-          <Minus size={18} /> Expense
+          <Minus size={18} /> {t('widget.finance.expense')}
         </button>
         <button
           onClick={() => handleLog(category === 'Savings' ? 'savings' : 'income')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition-colors ${
-            lite ? 'bg-emerald-900/50 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-800/50' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20'
-          }`}
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition-colors bg-emerald-50 text-emerald-600 border border-emerald-100 hover:bg-emerald-100"
         >
-          <Plus size={18} /> {category === 'Savings' ? 'Save' : 'Income'}
+          <Plus size={18} /> {category === 'Savings' ? t('widget.finance.save') : t('widget.finance.income')}
         </button>
       </div>
     </div>
